@@ -10,22 +10,22 @@
 
 ---
 
-## ⚡ 3-Step Setup (5 minutes total)
+## ⚡ Setup steps 
 
-### **Step 1️⃣: Database Setup (30 seconds)**
+### **Step 1️⃣: Database Setup **
 1. Open **SQL Server Management Studio**
 2. Open file: `Database_Setup.sql`
 3. Press **F5** to execute
 4. ✅ Done! Database is ready
 
-### **Step 2️⃣: Start Backend API (1 minute)**
+### **Step 2️⃣: Start Backend API **
 ```powershell
 cd EmployeeDeptApi\EmployeeDeptApi
 dotnet run
 ```
 Wait for message: `Now listening on: http://localhost:5000`
 
-### **Step 3️⃣: Start Frontend (1 minute)**
+### **Step 3️⃣: Start Frontend **
 ```powershell
 cd company-frontend
 npm install  # Only first time

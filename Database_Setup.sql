@@ -3,7 +3,6 @@
 -- =====================================================
 -- This script creates the complete database schema
 -- Run this in SQL Server Management Studio (SSMS)
--- Expected time: < 1 second
 -- =====================================================
 
 -- Step 1: Create Database
