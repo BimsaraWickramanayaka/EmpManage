@@ -20,10 +20,26 @@
 
 ### **Step 2️⃣: Start Backend API **
 ```powershell
+# (one-time) Trust the ASP.NET Core development HTTPS certificate:
+dotnet dev-certs https --trust
+
 cd EmployeeDeptApi\EmployeeDeptApi
-dotnet run
+# Run using the HTTPS launch profile so the API listens on the HTTPS port
+dotnet run --launch-profile "https"
 ```
-Wait for message: `Now listening on: http://localhost:5000`
+Wait for messages similar to:
+
+`Now listening on: http://localhost:5059`
+`Now listening on: https://localhost:7035`
+
+### Run in Visual Studio (alternative)
+
+1. Open `EmployeeDeptApi.sln` in Visual Studio.
+2. In Solution Explorer, right-click `EmployeeDeptApi` and choose "Set as Startup Project." 
+3. In the run/profile dropdown (toolbar) select the `https` profile (or `IIS Express` if you prefer).
+4. Press F5 (debug) or Ctrl+F5 (run without debugging). Swagger should open at `https://localhost:7035/swagger`.
+
+Note: Make sure the machine has the dev certificate trusted (run `dotnet dev-certs https --trust` one time).
 
 ### **Step 3️⃣: Start Frontend **
 ```powershell
@@ -32,6 +48,8 @@ npm install  # Only first time
 npm run dev
 ```
 Open browser: `http://localhost:5173`
+
+Note: The frontend is configured to call the backend at `https://localhost:7035/api` by default. Make sure you run the backend with the `https` profile (Step 2) and that the dev certificate is trusted; otherwise the frontend will fail due to TLS errors.
 
 ---
 

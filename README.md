@@ -71,17 +71,29 @@ dotnet restore
 # Build project
 dotnet build
 
-# Run API
-dotnet run
+# (one-time) Trust the ASP.NET Core development HTTPS certificate on the reviewer machine:
+dotnet dev-certs https --trust
+
+# Run using the HTTPS launch profile so the API listens on the HTTPS port used by the frontend
+dotnet run --launch-profile "https"
 ```
 
 **Expected Output:**
 ```
-Now listening on: http://localhost:5000
-Now listening on: https://localhost:5001
+Now listening on: http://localhost:5059
+Now listening on: https://localhost:7035
 ```
 
-**Test API:** Open browser and go to `http://localhost:5000/swagger` (if Swagger is configured)
+**Test API:** Open browser and go to `https://localhost:7035/swagger` (if Swagger is configured)
+
+### Run in Visual Studio (alternative)
+
+1. Open `EmployeeDeptApi.sln` in Visual Studio.
+2. In Solution Explorer, set `EmployeeDeptApi` as the Startup Project.
+3. Select the `https` profile from the run/profile dropdown on the toolbar (or `IIS Express`).
+4. Press F5 or Ctrl+F5. The Output window will show the URLs (e.g., `https://localhost:7035`) and Swagger will be available at `https://localhost:7035/swagger`.
+
+Note: Trust the developer HTTPS certificate once before running: `dotnet dev-certs https --trust`.
 
 ---
 
@@ -230,18 +242,18 @@ DepartmentID    INT NOT NULL (FK → Departments)
 ```json
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=.;Database=CompanyDB;Integrated Security=true;TrustServerCertificate=true;"
+    "DefaultConnection": "Server=localhost\\SQLEXPRESS;Database=CompanyDB;Trusted_Connection=True;TrustServerCertificate=True;"
   }
 }
 ```
 
 **Modify if needed:**
-- Change `Server=.` to your SQL Server instance name
-- Change `Integrated Security=true` if using SQL authentication
+- If your machine uses LocalDB instead of a named SQLEXPRESS instance, update the server to `(localdb)\\MSSQLLocalDB`.
+- If you use SQL authentication, replace `Trusted_Connection=True` with `User Id=<user>;Password=<password>`.
 
 ### **Frontend - api.js**
 ```javascript
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = 'https://localhost:7035/api';
 ```
 
 **Modify if backend runs on different port**
