@@ -30,21 +30,47 @@ namespace EmployeeDeptApi.Controllers
             // Basic server-side validation
             if (string.IsNullOrWhiteSpace(emp.FirstName) || string.IsNullOrWhiteSpace(emp.LastName) ||
                 string.IsNullOrWhiteSpace(emp.Email))
-                return BadRequest("FirstName, LastName and Email required.");
+                return BadRequest(new { message = "FirstName, LastName and Email are required." });
 
-            // You can add email format checks here
-
-            var id = await _repo.CreateAsync(emp);
-            return CreatedAtAction(nameof(Get), new { id }, null);
+            try
+            {
+                var id = await _repo.CreateAsync(emp);
+                return CreatedAtAction(nameof(Get), new { id }, null);
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Handle duplicate email or business logic errors
+                return BadRequest(new { message = ex.Message });
+            }
+            catch
+            {
+                // Handle unexpected errors
+                return StatusCode(500, new { message = "An error occurred while creating the employee." });
+            }
         }
 
         [HttpPut("{id}")]
         public async Task<IActionResult> Update(int id, [FromBody] Employee emp)
         {
-            if (id != emp.EmployeeID) return BadRequest();
-            var ok = await _repo.UpdateAsync(emp);
-            if (!ok) return NotFound();
-            return NoContent();
+            if (id != emp.EmployeeID) 
+                return BadRequest(new { message = "Employee ID mismatch." });
+            
+            try
+            {
+                var ok = await _repo.UpdateAsync(emp);
+                if (!ok) return NotFound(new { message = "Employee not found." });
+                return NoContent();
+            }
+            catch (InvalidOperationException ex)
+            {
+                // Handle duplicate email or business logic errors
+                return BadRequest(new { message = ex.Message });
+            }
+            catch
+            {
+                // Handle unexpected errors
+                return StatusCode(500, new { message = "An error occurred while updating the employee." });
+            }
         }
 
         [HttpDelete("{id}")]

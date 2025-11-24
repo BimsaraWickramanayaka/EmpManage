@@ -99,43 +99,74 @@ namespace EmployeeDeptApi.Repositories
         public async Task<int> CreateAsync(Employee emp)
         {
             using (var conn = new SqlConnection(_conn))
-            using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = @"
-                    INSERT INTO Employees (FirstName, LastName, Email, DateOfBirth, Salary, DepartmentID)
-                    VALUES (@fn, @ln, @email, @dob, @salary, @dept);
-                    SELECT SCOPE_IDENTITY();";
-                cmd.Parameters.AddWithValue("@fn", emp.FirstName);
-                cmd.Parameters.AddWithValue("@ln", emp.LastName);
-                cmd.Parameters.AddWithValue("@email", emp.Email);
-                cmd.Parameters.AddWithValue("@dob", emp.DateOfBirth);
-                cmd.Parameters.AddWithValue("@salary", emp.Salary);
-                cmd.Parameters.AddWithValue("@dept", emp.DepartmentID);
-                await conn.OpenAsync();
-                var id = await cmd.ExecuteScalarAsync();
-                return Convert.ToInt32(id);
+                // CHECK IF EMAIL ALREADY EXISTS
+                using (var checkCmd = conn.CreateCommand())
+                {
+                    checkCmd.CommandText = "SELECT COUNT(*) FROM Employees WHERE Email = @email";
+                    checkCmd.Parameters.AddWithValue("@email", emp.Email);
+                    await conn.OpenAsync();
+                    var emailExists = Convert.ToInt32(await checkCmd.ExecuteScalarAsync()) > 0;
+                    
+                    if (emailExists)
+                        throw new InvalidOperationException($"Email '{emp.Email}' is already in use. Please use a different email address.");
+                }
+
+                // INSERT NEW EMPLOYEE
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                        INSERT INTO Employees (FirstName, LastName, Email, DateOfBirth, Salary, DepartmentID)
+                        VALUES (@fn, @ln, @email, @dob, @salary, @dept);
+                        SELECT SCOPE_IDENTITY();";
+                    cmd.Parameters.AddWithValue("@fn", emp.FirstName);
+                    cmd.Parameters.AddWithValue("@ln", emp.LastName);
+                    cmd.Parameters.AddWithValue("@email", emp.Email);
+                    cmd.Parameters.AddWithValue("@dob", emp.DateOfBirth);
+                    cmd.Parameters.AddWithValue("@salary", emp.Salary);
+                    cmd.Parameters.AddWithValue("@dept", emp.DepartmentID);
+                    
+                    var id = await cmd.ExecuteScalarAsync();
+                    return Convert.ToInt32(id);
+                }
             }
         }
 
         public async Task<bool> UpdateAsync(Employee emp)
         {
             using (var conn = new SqlConnection(_conn))
-            using (var cmd = conn.CreateCommand())
             {
-                cmd.CommandText = @"
-                    UPDATE Employees
-                    SET FirstName=@fn, LastName=@ln, Email=@email, DateOfBirth=@dob, Salary=@salary, DepartmentID=@dept
-                    WHERE EmployeeID=@id";
-                cmd.Parameters.AddWithValue("@fn", emp.FirstName);
-                cmd.Parameters.AddWithValue("@ln", emp.LastName);
-                cmd.Parameters.AddWithValue("@email", emp.Email);
-                cmd.Parameters.AddWithValue("@dob", emp.DateOfBirth);
-                cmd.Parameters.AddWithValue("@salary", emp.Salary);
-                cmd.Parameters.AddWithValue("@dept", emp.DepartmentID);
-                cmd.Parameters.AddWithValue("@id", emp.EmployeeID);
-                await conn.OpenAsync();
-                var rows = await cmd.ExecuteNonQueryAsync();
-                return rows > 0;
+                // CHECK IF EMAIL ALREADY EXISTS (for a different employee)
+                using (var checkCmd = conn.CreateCommand())
+                {
+                    checkCmd.CommandText = "SELECT COUNT(*) FROM Employees WHERE Email = @email AND EmployeeID != @id";
+                    checkCmd.Parameters.AddWithValue("@email", emp.Email);
+                    checkCmd.Parameters.AddWithValue("@id", emp.EmployeeID);
+                    await conn.OpenAsync();
+                    var emailExists = Convert.ToInt32(await checkCmd.ExecuteScalarAsync()) > 0;
+                    
+                    if (emailExists)
+                        throw new InvalidOperationException($"Email '{emp.Email}' is already in use by another employee. Please use a different email address.");
+                }
+
+                // UPDATE EMPLOYEE
+                using (var cmd = conn.CreateCommand())
+                {
+                    cmd.CommandText = @"
+                        UPDATE Employees
+                        SET FirstName=@fn, LastName=@ln, Email=@email, DateOfBirth=@dob, Salary=@salary, DepartmentID=@dept
+                        WHERE EmployeeID=@id";
+                    cmd.Parameters.AddWithValue("@fn", emp.FirstName);
+                    cmd.Parameters.AddWithValue("@ln", emp.LastName);
+                    cmd.Parameters.AddWithValue("@email", emp.Email);
+                    cmd.Parameters.AddWithValue("@dob", emp.DateOfBirth);
+                    cmd.Parameters.AddWithValue("@salary", emp.Salary);
+                    cmd.Parameters.AddWithValue("@dept", emp.DepartmentID);
+                    cmd.Parameters.AddWithValue("@id", emp.EmployeeID);
+                    
+                    var rows = await cmd.ExecuteNonQueryAsync();
+                    return rows > 0;
+                }
             }
         }
 
